@@ -157,7 +157,7 @@ function TrustLine({ icon, bold, children }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg, height: '100vh', overflow: 'hidden' },
+  safe: { flex: 1, backgroundColor: colors.bg },
   loader: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   content: { paddingBottom: 60 },
 

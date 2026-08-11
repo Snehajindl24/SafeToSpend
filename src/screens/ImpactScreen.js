@@ -271,7 +271,7 @@ export default function ImpactScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-    safe: { flex: 1, backgroundColor: colors.bg, height: '100vh', overflowY: 'auto', overflowX: 'hidden' },
+    safe: { flex: 1, backgroundColor: colors.bg },
     content: { padding: spacing.lg, paddingBottom: 100 },
   loader: {
     flex: 1,

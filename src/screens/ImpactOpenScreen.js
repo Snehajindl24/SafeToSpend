@@ -308,7 +308,7 @@ export default function ImpactOpenScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg, height: '100vh', overflow: 'hidden' },
+  safe: { flex: 1, backgroundColor: colors.bg },
   content: { padding: spacing.lg, paddingBottom: 60 },
 
   eyebrow: {

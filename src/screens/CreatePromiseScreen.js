@@ -278,7 +278,7 @@ export default function CreatePromiseScreen({ navigation }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg, height: '100vh', overflow: 'hidden' },
+  safe: { flex: 1, backgroundColor: colors.bg },
   content: { padding: spacing.lg, paddingBottom: 60 },
 
   backBtn: {
@@ -427,40 +427,7 @@ const styles = StyleSheet.create({
 });
 // ─── Celebration ──────────────────────────────────────────────────────────────
 function Celebration({ name, onDone }) {
-  const discScale = useRef(new Animated.Value(0)).current;
-  const checkScale = useRef(new Animated.Value(0)).current;
-  const textFade = useRef(new Animated.Value(0)).current;
-  const glowScale = useRef(new Animated.Value(0)).current;
-
   useEffect(() => {
-    Animated.sequence([
-      Animated.parallel([
-        Animated.timing(glowScale, {
-          toValue: 1,
-          duration: 700,
-          easing: Easing.out(Easing.cubic),
-          useNativeDriver: true,
-        }),
-        Animated.spring(discScale, {
-          toValue: 1,
-          damping: 14,
-          stiffness: 140,
-          useNativeDriver: true,
-        }),
-      ]),
-      Animated.spring(checkScale, {
-        toValue: 1,
-        damping: 10,
-        stiffness: 180,
-        useNativeDriver: true,
-      }),
-      Animated.timing(textFade, {
-        toValue: 1,
-        duration: 400,
-        useNativeDriver: true,
-      }),
-    ]).start();
-
     const timer = setTimeout(onDone, 1600);
     return () => clearTimeout(timer);
   }, []);
@@ -468,57 +435,27 @@ function Celebration({ name, onDone }) {
   return (
     <SafeAreaView style={celebStyles.safe}>
       <View style={celebStyles.container}>
-        <Animated.View
-          style={[
-            celebStyles.glow,
-            {
-              transform: [{ scale: glowScale }],
-              opacity: glowScale.interpolate({
-                inputRange: [0, 1],
-                outputRange: [0, 0.55],
-              }),
-            },
-          ]}
-        />
-        <Animated.View
-          style={[
-            celebStyles.disc,
-            { transform: [{ scale: discScale }], opacity: discScale },
-          ]}
-        >
-          <Animated.Text
-            style={[celebStyles.check, { transform: [{ scale: checkScale }] }]}
-          >
-            ✓
-          </Animated.Text>
-        </Animated.View>
-
-        <Animated.View style={{ opacity: textFade, alignItems: 'center' }}>
-          <Text style={celebStyles.label}>Promise made.</Text>
-          <Text style={celebStyles.sub}>
-            <Text style={celebStyles.subEm}>{name}</Text> is being protected.
-          </Text>
-        </Animated.View>
+        <View style={celebStyles.disc}>
+          <Text style={celebStyles.check}>✓</Text>
+        </View>
+        <Text style={celebStyles.label}>Promise made.</Text>
+        <Text style={celebStyles.sub}>
+          <Text style={celebStyles.subEm}>{name}</Text> is being protected.
+        </Text>
       </View>
     </SafeAreaView>
   );
 }
-
 const celebStyles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#12100E' },
+  safe: {
+    flex: 1,
+    backgroundColor: '#12100E',
+  },
   container: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: 32,
-  },
-  glow: {
-    position: 'absolute',
-    width: 340,
-    height: 340,
-    borderRadius: 170,
-    backgroundColor: '#8FB37A',
-    top: '20%',
   },
   disc: {
     width: 96,
@@ -527,8 +464,7 @@ const celebStyles = StyleSheet.create({
     backgroundColor: '#8FB37A',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 40,
-    zIndex: 2,
+    marginBottom: 32,
   },
   check: {
     fontSize: 48,
@@ -543,14 +479,12 @@ const celebStyles = StyleSheet.create({
     letterSpacing: -0.5,
     marginBottom: 12,
     textAlign: 'center',
-    zIndex: 2,
   },
   sub: {
     fontFamily: 'Inter_400Regular',
     fontSize: 15,
     color: '#B8B0A3',
     textAlign: 'center',
-    zIndex: 2,
   },
   subEm: {
     fontFamily: 'Inter_600SemiBold',

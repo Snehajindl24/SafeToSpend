@@ -612,7 +612,7 @@ export default function PromiseDetailScreen({ navigation, route }) {
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: colors.bg, height: '100vh', overflow: 'hidden' },
+  safe: { flex: 1, backgroundColor: colors.bg },
   content: { paddingBottom: 60 },
   loader: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 
