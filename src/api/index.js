@@ -44,13 +44,13 @@ export async function getPromises() {
 }
 
 // ─── POST /promises ───────────────────────────────────────────────────────────
-export async function createPromise({ name, type, starting_amount, cycle_period }) {
+export async function createPromise({ name, type, starting_amount, cycle_period, icon }) {
   await delay(jitter());
-  const icons = { flexible: '📂', fixed: '🔒', goal: '🎯', cash: '💵' };
+  const defaultIcons = { flexible: '📂', fixed: '🔒', goal: '🎯', cash: '💵' };
   const newPromise = {
     id: genId('promise'),
     name, type,
-    icon: icons[type] || '📂',
+    icon: icon || defaultIcons[type] || '📂',
     allocated: Number(starting_amount) || 0,
     remaining: type === 'goal' ? 0 : Number(starting_amount) || 0,
     cycle_period: cycle_period || null,

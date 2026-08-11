@@ -1,7 +1,7 @@
 // Create Promise — a quiet, deliberate flow. One question at a time visually.
 // Name → amount → type → reset period. Warm dark, editorial.
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
   Text,
@@ -14,6 +14,8 @@ import {
   Platform,
   Alert,
   Pressable,
+  Animated,
+  Easing,
 } from 'react-native';
 import { createPromise } from '../api';
 import PressableCard from '../components/PressableCard';
@@ -24,7 +26,17 @@ const TYPES = [
   { id: 'fixed',    label: 'Fixed',    desc: 'Locked commitments',  accent: 'lavender' },
   { id: 'goal',     label: 'Goal',     desc: 'Something to save toward', accent: 'sage' },
 ];
-
+// Emoji picker — curated set. Users pick what feels right for their promise.
+const ICON_CHOICES = [
+  '🍱', '☕', '🍕', '🛒', '🥗',
+  '🚗', '🚕', '✈️', '🚊', '⛽',
+  '🛍️', '👕', '👟', '💄', '📱',
+  '🏠', '💡', '💧', '🌐', '📺',
+  '🎬', '🎮', '🎵', '📚', '🎨',
+  '💪', '🏋️', '🧘', '⚽', '🎾',
+  '🏖️', '🎯', '💰', '🎁', '💎',
+  '🛡️', '❤️', '🌱', '✨', '⭐',
+];
 const PERIODS = [
   { id: 'weekly',  label: 'Weekly' },
   { id: 'monthly', label: 'Monthly' },
@@ -71,17 +83,21 @@ function Chip({ label, sub, selected, onPress, accent }) {
 
 export default function CreatePromiseScreen({ navigation }) {
   const [name, setName] = useState('');
+  const [icon, setIcon] = useState('✨');
   const [amount, setAmount] = useState('');
   const [type, setType] = useState(null);
   const [period, setPeriod] = useState(null);
   const [customDays, setCustomDays] = useState('');
   const [saving, setSaving] = useState(false);
 
+
   const canSave =
     name.trim().length > 0 &&
     Number(amount) > 0 &&
     type !== null &&
     (type === 'goal' || period !== null);
+
+    const [celebrating, setCelebrating] = useState(false);
 
   async function handleSave() {
     if (!canSave) return;
@@ -99,17 +115,23 @@ export default function CreatePromiseScreen({ navigation }) {
         type,
         starting_amount: Number(amount),
         cycle_period,
+        icon,
       });
 
-      navigation.goBack();
+      // Show celebration, then return
+      setSaving(false);
+      setCelebrating(true);
     } catch (e) {
       Alert.alert('Could not create', 'Please try again.');
       setSaving(false);
     }
   }
-
   const selectedType = TYPES.find(t => t.id === type);
   const selectedAccent = selectedType ? accentFor(selectedType.accent) : null;
+
+  if (celebrating) {
+    return <Celebration name={name.trim()} onDone={() => navigation.goBack()} />;
+  }
 
   return (
     <SafeAreaView style={styles.safe}>
@@ -131,6 +153,25 @@ export default function CreatePromiseScreen({ navigation }) {
             What are you{'\n'}
             <Text style={styles.headlineAccent}>protecting?</Text>
           </Text>
+
+          {/* Icon picker */}
+          <View style={styles.field}>
+            <Text style={styles.fieldLabel}>Pick an icon</Text>
+            <View style={styles.iconGrid}>
+              {ICON_CHOICES.map(emoji => (
+                <Pressable
+                  key={emoji}
+                  style={[
+                    styles.iconChip,
+                    icon === emoji && styles.iconChipSelected,
+                  ]}
+                  onPress={() => setIcon(emoji)}
+                >
+                  <Text style={styles.iconChipText}>{emoji}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
 
           {/* Name */}
           <View style={styles.field}>
@@ -359,5 +400,160 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: colors.primaryText,
     letterSpacing: 0.2,
+  },
+    iconGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  iconChip: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: colors.hairline,
+    backgroundColor: colors.bgElevated,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  iconChipSelected: {
+    borderColor: colors.butter,
+    backgroundColor: colors.butterSoft,
+    borderWidth: 2,
+  },
+  iconChipText: {
+    fontSize: 20,
+  },
+});
+// ─── Celebration ──────────────────────────────────────────────────────────────
+function Celebration({ name, onDone }) {
+  const discScale = useRef(new Animated.Value(0)).current;
+  const checkScale = useRef(new Animated.Value(0)).current;
+  const textFade = useRef(new Animated.Value(0)).current;
+  const glowScale = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    Animated.sequence([
+      Animated.parallel([
+        Animated.timing(glowScale, {
+          toValue: 1,
+          duration: 700,
+          easing: Easing.out(Easing.cubic),
+          useNativeDriver: true,
+        }),
+        Animated.spring(discScale, {
+          toValue: 1,
+          damping: 14,
+          stiffness: 140,
+          useNativeDriver: true,
+        }),
+      ]),
+      Animated.spring(checkScale, {
+        toValue: 1,
+        damping: 10,
+        stiffness: 180,
+        useNativeDriver: true,
+      }),
+      Animated.timing(textFade, {
+        toValue: 1,
+        duration: 400,
+        useNativeDriver: true,
+      }),
+    ]).start();
+
+    const timer = setTimeout(onDone, 1600);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <SafeAreaView style={celebStyles.safe}>
+      <View style={celebStyles.container}>
+        <Animated.View
+          style={[
+            celebStyles.glow,
+            {
+              transform: [{ scale: glowScale }],
+              opacity: glowScale.interpolate({
+                inputRange: [0, 1],
+                outputRange: [0, 0.55],
+              }),
+            },
+          ]}
+        />
+        <Animated.View
+          style={[
+            celebStyles.disc,
+            { transform: [{ scale: discScale }], opacity: discScale },
+          ]}
+        >
+          <Animated.Text
+            style={[celebStyles.check, { transform: [{ scale: checkScale }] }]}
+          >
+            ✓
+          </Animated.Text>
+        </Animated.View>
+
+        <Animated.View style={{ opacity: textFade, alignItems: 'center' }}>
+          <Text style={celebStyles.label}>Promise made.</Text>
+          <Text style={celebStyles.sub}>
+            <Text style={celebStyles.subEm}>{name}</Text> is being protected.
+          </Text>
+        </Animated.View>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+const celebStyles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: '#12100E' },
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 32,
+  },
+  glow: {
+    position: 'absolute',
+    width: 340,
+    height: 340,
+    borderRadius: 170,
+    backgroundColor: '#8FB37A',
+    top: '20%',
+  },
+  disc: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    backgroundColor: '#8FB37A',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 40,
+    zIndex: 2,
+  },
+  check: {
+    fontSize: 48,
+    color: '#12100E',
+    fontWeight: '900',
+    lineHeight: 52,
+  },
+  label: {
+    fontFamily: 'Fraunces_700Bold',
+    fontSize: 32,
+    color: '#F5F1EA',
+    letterSpacing: -0.5,
+    marginBottom: 12,
+    textAlign: 'center',
+    zIndex: 2,
+  },
+  sub: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 15,
+    color: '#B8B0A3',
+    textAlign: 'center',
+    zIndex: 2,
+  },
+  subEm: {
+    fontFamily: 'Inter_600SemiBold',
+    color: '#F5F1EA',
   },
 });

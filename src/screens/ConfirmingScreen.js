@@ -125,6 +125,7 @@ const styles = StyleSheet.create({
     height: 340,
     borderRadius: 170,
     backgroundColor: colors.sage,
+    top: '20%',
   },
   checkDisc: {
     width: 96,
@@ -134,6 +135,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: spacing.xl,
+    zIndex: 2,
   },
   check: {
     fontSize: 48,
@@ -147,10 +149,14 @@ const styles = StyleSheet.create({
     color: colors.ink,
     letterSpacing: -0.5,
     marginBottom: spacing.sm,
+    textAlign: 'center',
+    zIndex: 2,
   },
   sub: {
     fontFamily: typography.sans,
     fontSize: 14,
     color: colors.inkSoft,
+    textAlign: 'center',
+    zIndex: 2,
   },
 });
